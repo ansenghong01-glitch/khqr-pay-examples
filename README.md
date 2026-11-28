@@ -15,6 +15,8 @@
 
 [KHQR PAY](https://khqrpay.site) creates an **ABA PayWay** or **Bakong KHQR** with one HTTP request, shows it to the customer, and tells you the moment it is paid — by **signed webhook**, polling or Telegram alert. Money goes straight to **your own** ABA or Bakong account. Free plan, no card (3,100 requests a month).
 
+> **Build with AI:** copy a ready-made prompt, paste it into ChatGPT, Claude or Cursor, and get working code — https://khqrpay.site/examples#ai · Connect it to ChatGPT as a Custom GPT: https://khqrpay.site/examples#chatgpt
+
 ## Contents
 - [Quick start](#quick-start)
 - [SDKs](#sdks) · [Examples](#examples)
