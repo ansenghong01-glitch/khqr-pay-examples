@@ -1,0 +1,1 @@
+{ "name": "khqr-pay-examples", "private": true, "scripts": { "test": "npm test --prefix sdk/node && python3 sdk/python/tests/test_sdk.py && php sdk/php/tests.php" } }

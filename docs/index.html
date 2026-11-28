@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHQR PAY examples — ABA PayWay &amp; Bakong KHQR payments for Cambodia (Node.js, PHP, Python)</title>
+<meta name="description" content="SDKs and copy-paste examples for the KHQR PAY API: create ABA PayWay and Bakong KHQR codes, check status, and verify signed webhooks in Node.js, PHP and Python. Free plan.">
+<link rel="canonical" href="https://ansenghong01-glitch.github.io/khqr-pay-examples/"><link rel="stylesheet" href="style.css">
+<meta property="og:title" content="KHQR PAY examples — ABA &amp; Bakong KHQR payments for Cambodia"><meta property="og:description" content="Create a KHQR in one request and get a signed webhook when it is paid. Node.js, PHP, Python and curl."><meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Accept ABA PayWay and Bakong KHQR payments with KHQR PAY","url":"https://ansenghong01-glitch.github.io/khqr-pay-examples/","about":{"@type":"SoftwareApplication","name":"KHQR PAY API","url":"https://khqrpay.site"},"codeRepository":"https://github.com/ansenghong01-glitch/khqr-pay-examples","inLanguage":"en"}</script>
+</head><body>
+<header class="top"><div class="wrap"><b>KHQR PAY examples</b><a href="#quickstart">Quick start</a><a href="#sdk">SDK</a><a href="#webhooks">Webhooks</a><a href="#api">API</a><a href="#examples">Examples</a><a href="https://khqrpay.site/docs">Full docs ↗</a><a href="https://github.com/ansenghong01-glitch/khqr-pay-examples">GitHub ↗</a></div></header>
+
+<div class="wrap hero"><h1>Accept ABA and Bakong KHQR payments with one API.</h1>
+<p>Create a KHQR in one request, show it, and get a <b>signed webhook</b> the moment it is paid. Money goes straight to your own ABA or Bakong account. Built for Cambodian shops, top-up sites, apps and marketplaces. Free plan, no card.</p>
+<a class="btn p" href="https://khqrpay.site/dashboard">Get a free API key</a><a class="btn" href="#quickstart">Copy an example</a><a class="btn" href="https://github.com/ansenghong01-glitch/khqr-pay-examples">View on GitHub</a></div>
+
+<section id="why"><div class="wrap"><h2>What you get</h2><p class="lead">Small, dependency-free clients and runnable examples.</p><div class="grid">
+<div class="card"><h3>Create QR</h3><p>Bakong (milliseconds) or ABA PayWay (about 1 s), with a hosted checkout page and ABA deep links.</p></div>
+<div class="card"><h3>Know when it's paid</h3><p>Signed webhooks with retries, instant status reads, or <code>waitForPayment()</code>.</p></div>
+<div class="card"><h3>Safe by default</h3><p>Idempotency keys, retries on 502/503, constant-time webhook signature check.</p></div>
+<div class="card"><h3>3 languages</h3><p>Node.js, PHP and Python SDKs with tests — plus curl scripts.</p></div>
+<div class="card"><h3>Real examples</h3><p>A demo shop, a Telegram payment bot and a one-file PHP checkout.</p></div>
+<div class="card"><h3>Free to start</h3><p>3,100 requests a month free; paid plans from $1.</p></div></div></div></section>
+
+<section id="quickstart"><div class="wrap"><h2>Quick start</h2><p class="lead">1. Create a key at <a href="https://khqrpay.site/dashboard">khqrpay.site/dashboard</a>. 2. <code>export KHQRPAY_API_KEY=sk_live_…</code> 3. Run:</p>
+<div data-tabs><div class="tabs"><button aria-selected="true">Node.js</button><button aria-selected="false">PHP</button><button aria-selected="false">Python</button><button aria-selected="false">curl</button></div>
+<pre class="panel on">// Create a Bakong KHQR. Node 18+ (built-in fetch).  Usage: node create-bakong.js 12.50
+const amount = Number(process.argv[2] || 1);
+const key = process.env.KHQRPAY_API_KEY;
+if (!key) throw new Error(&quot;Set KHQRPAY_API_KEY&quot;);
+
+(async () =&gt; {
+  const res = await fetch(&quot;https://khqrpay.site/api/v1/bakong/create&quot;, {   // use /api/v1/aba/create for ABA PayWay
+    method: &quot;POST&quot;,
+    headers: {
+      Authorization: `Bearer ${key}`,
+      &quot;Content-Type&quot;: &quot;application/json&quot;,
+      &quot;Idempotency-Key&quot;: `order-${Date.now()}`,   // use your real order id so a retry never makes a second QR
+    },
+    body: JSON.stringify({ amount /*, webhook: &quot;https://your-site.com/khqr-webhook&quot; */ }),
+  });
+  const data = await res.json();
+  if (!data.ok) { console.error(&quot;Failed:&quot;, data.error, data.msg); process.exit(1); }
+  console.log(&quot;Payment id:    &quot;, data.id);          // 12 digits - store it with your order
+  console.log(&quot;Status:        &quot;, data.status);      // Pending
+  console.log(&quot;Expires at:    &quot;, data.expires_at);  // QR lasts 10 minutes
+  console.log(&quot;Checkout page: &quot;, data.checkout_url);  // send the customer here, no key needed
+  // data.qr_image is an SVG data URL you can put in &lt;img src=&quot;...&quot;&gt;
+})();</pre><pre class="panel">&lt;?php
+// Create a Bakong KHQR.  Usage: php create_bakong.php 12.50
+$amount = (float)($argv[1] ?? 1);
+$key = getenv(&#x27;KHQRPAY_API_KEY&#x27;) ?: die(&quot;Set KHQRPAY_API_KEY\n&quot;);
+
+$ch = curl_init(&#x27;https://khqrpay.site/api/v1/bakong/create&#x27;);   // /api/v1/aba/create for ABA PayWay
+curl_setopt_array($ch, [
+    CURLOPT_POST =&gt; true,
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_HTTPHEADER =&gt; [
+        &quot;Authorization: Bearer $key&quot;,
+        &#x27;Content-Type: application/json&#x27;,
+        &#x27;Idempotency-Key: order-&#x27; . time(),   // use your real order id
+    ],
+    CURLOPT_POSTFIELDS =&gt; json_encode([&#x27;amount&#x27; =&gt; $amount /*, &#x27;webhook&#x27; =&gt; &#x27;https://your-site.com/khqr-webhook&#x27; */]),
+]);
+$data = json_decode(curl_exec($ch), true);
+if (empty($data[&#x27;ok&#x27;])) { fwrite(STDERR, &quot;Failed: {$data[&#x27;error&#x27;]} {$data[&#x27;msg&#x27;]}\n&quot;); exit(1); }
+echo &quot;Payment id:    {$data[&#x27;id&#x27;]}\n&quot;;
+echo &quot;Status:        {$data[&#x27;status&#x27;]}\n&quot;;
+echo &quot;Expires at:    {$data[&#x27;expires_at&#x27;]}\n&quot;;
+echo &quot;Checkout page: {$data[&#x27;checkout_url&#x27;]}\n&quot;;   // send the customer here</pre><pre class="panel">&quot;&quot;&quot;Create a Bakong KHQR (standard library only).  Usage: python3 create_bakong.py 12.50&quot;&quot;&quot;
+import json, os, sys, time, urllib.request
+
+amount = float(sys.argv[1]) if len(sys.argv) &gt; 1 else 1.0
+key = os.environ[&quot;KHQRPAY_API_KEY&quot;]
+
+req = urllib.request.Request(
+    &quot;https://khqrpay.site/api/v1/bakong/create&quot;,   # /api/v1/aba/create for ABA PayWay
+    data=json.dumps({&quot;amount&quot;: amount}).encode(),   # add &quot;webhook&quot;: &quot;https://your-site.com/khqr-webhook&quot; to be notified
+    headers={&quot;Authorization&quot;: f&quot;Bearer {key}&quot;, &quot;Content-Type&quot;: &quot;application/json&quot;, &quot;Idempotency-Key&quot;: f&quot;order-{int(time.time())}&quot;},
+    method=&quot;POST&quot;,
+)
+try:
+    data = json.load(urllib.request.urlopen(req))
+except urllib.error.HTTPError as e:
+    data = json.load(e)
+if not data.get(&quot;ok&quot;):
+    sys.exit(f&quot;Failed: {data.get(&#x27;error&#x27;)} {data.get(&#x27;msg&#x27;)}&quot;)
+print(&quot;Payment id:   &quot;, data[&quot;id&quot;])
+print(&quot;Status:       &quot;, data[&quot;status&quot;])
+print(&quot;Expires at:   &quot;, data[&quot;expires_at&quot;])
+print(&quot;Checkout page:&quot;, data[&quot;checkout_url&quot;])   # send the customer here</pre><pre class="panel">#!/bin/sh
+# Create a Bakong KHQR.  Usage: KHQRPAY_API_KEY=sk_... ./create.sh 12.50
+curl https://khqrpay.site/api/v1/bakong/create \
+  -H &quot;Authorization: Bearer $KHQRPAY_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Idempotency-Key: order-$(date +%s)&quot; \
+  -d &quot;{\&quot;amount\&quot;: ${1:-1}}&quot;</pre></div></div></section>
+
+<section id="sdk"><div class="wrap"><h2>SDK functions</h2><p class="lead">Same shape in Node.js, PHP and Python — see <code>sdk/</code>.</p>
+<table><tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>createBakong({amount, webhook, idempotencyKey})</code></td><td>Create a Bakong KHQR. Returns <code>id</code>, <code>qr_image</code>, <code>checkout_url</code>, <code>expires_at</code>.</td></tr>
+<tr><td><code>createAba(…)</code></td><td>Create an ABA PayWay KHQR (also returns <code>aba_deeplink</code>).</td></tr>
+<tr><td><code>getPayment(id)</code></td><td>Read one payment. Instant, never waits on a bank.</td></tr>
+<tr><td><code>listPayments({limit})</code></td><td>Recent payments, newest first.</td></tr>
+<tr><td><code>waitForPayment(id, {onUpdate})</code></td><td>Poll (every 3 s) until Paid / Expired / Failed / UnderPaid.</td></tr>
+<tr><td><code>verifyWebhook(raw, signature, secret)</code></td><td>Constant-time HMAC-SHA256 check on the raw body.</td></tr>
+<tr><td><code>webhookHandler({secret, onEvent})</code></td><td>Ready-made Node handler: verifies, de-duplicates, calls your code.</td></tr>
+<tr><td><code>health()</code></td><td>Is the API up? (no key)</td></tr></table></div></section>
+
+<section id="webhooks"><div class="wrap"><h2>Webhooks</h2><p class="lead">Pass a public https <code>webhook</code> URL when you create a payment. We POST <code>payment.update</code> when it becomes Paid, Expired or Failed. Answer 2xx; anything else is retried up to 6 times. Webhooks are free.</p><div><pre>// Receive and verify a KHQR PAY webhook.  Usage: KHQRPAY_WEBHOOK_SECRET=... node webhook-server.js
+// Expose it with a public https URL and pass that URL as &quot;webhook&quot; when you create a payment.
+const http = require(&quot;http&quot;);
+const crypto = require(&quot;crypto&quot;);
+const secret = process.env.KHQRPAY_WEBHOOK_SECRET || &quot;&quot;;
+const seen = new Set();   // use a database in production
+
+http.createServer((req, res) =&gt; {
+  if (req.method !== &quot;POST&quot;) { res.writeHead(405); return res.end(); }
+  const chunks = [];
+  req.on(&quot;data&quot;, (c) =&gt; chunks.push(c));
+  req.on(&quot;end&quot;, () =&gt; {
+    const raw = Buffer.concat(chunks);   // verify the RAW body, do not re-serialise the JSON
+    if (secret) {
+      const expect = &quot;sha256=&quot; + crypto.createHmac(&quot;sha256&quot;, secret).update(raw).digest(&quot;hex&quot;);
+      const got = String(req.headers[&quot;x-webhook-signature&quot;] || &quot;&quot;);
+      const ok = got.length === expect.length &amp;&amp; crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expect));
+      if (!ok) { res.writeHead(401); return res.end(&quot;bad signature&quot;); }
+    }
+    const delivery = req.headers[&quot;x-webhook-delivery&quot;];
+    if (delivery &amp;&amp; seen.has(delivery)) { res.writeHead(200); return res.end(&quot;duplicate&quot;); }
+    if (delivery) seen.add(delivery);
+
+    const event = JSON.parse(raw.toString(&quot;utf8&quot;));   // { event, id, type, status, amount, md5, time }
+    if (event.status === &quot;Paid&quot;) console.log(`Payment ${event.id} PAID: $${event.amount} (${event.type})`);   // credit your customer here
+    else console.log(`Payment ${event.id} is ${event.status}`);
+    res.writeHead(200); res.end(&quot;ok&quot;);   // any 2xx stops the retries
+  });
+}).listen(3000, () =&gt; console.log(&quot;Listening on :3000&quot;));</pre></div></div></section>
+
+<section id="api"><div class="wrap"><h2>API at a glance</h2><table>
+<tr><th>Endpoint</th><th>Use</th></tr>
+<tr><td><code>POST /api/v1/bakong/create</code></td><td>Create a Bakong KHQR</td></tr>
+<tr><td><code>POST /api/v1/aba/create</code></td><td>Create an ABA PayWay KHQR</td></tr>
+<tr><td><code>GET /api/v1/payment?id=</code></td><td>Read one payment</td></tr>
+<tr><td><code>GET /api/v1/payments?limit=</code></td><td>Recent payments</td></tr></table>
+<p style="margin-top:16px">Status: <code>Pending</code> · <code>Paid</code> · <code>Expired</code> (QR lasts 10 min) · <code>Failed</code> · <code>UnderPaid</code> (do not auto-credit). Errors: <code>{"ok":false,"code":1,"error":"invalid_amount","msg":"…"}</code> — <a href="https://khqrpay.site/errors">all codes</a>.</p></div></section>
+
+<section id="examples"><div class="wrap"><h2>Runnable examples</h2><div class="grid">
+<div class="card"><h3><a href="https://github.com/ansenghong01-glitch/khqr-pay-examples/tree/main/examples/node-shop">Demo shop</a></h3><p>Product page → QR → live status → webhook. Zero dependencies.</p></div>
+<div class="card"><h3><a href="https://github.com/ansenghong01-glitch/khqr-pay-examples/tree/main/examples/telegram-bot">Telegram bot</a></h3><p><code>/pay 5</code> → checkout link → "Paid" message.</p></div>
+<div class="card"><h3><a href="https://github.com/ansenghong01-glitch/khqr-pay-examples/tree/main/examples/php-checkout">PHP checkout</a></h3><p>One file, live status polling.</p></div>
+<div class="card"><h3><a href="https://github.com/ansenghong01-glitch/khqr-pay-examples/tree/main/examples">Quick scripts</a></h3><p>Create, check and webhook receiver in Node, PHP, Python and curl.</p></div></div></div></section>
+
+<footer><div class="wrap">Built for <a href="https://khqrpay.site">KHQR PAY</a> · <a href="https://khqrpay.site/docs">API docs</a> · <a href="https://khqrpay.site/openapi.json">OpenAPI</a> · <a href="https://khqrpay.site/pricing">Pricing</a> · <a href="https://khqrpay.site/rates">Live ABA vs Bakong success rates</a> · MIT license. Independent service, not affiliated with ABA Bank or the National Bank of Cambodia.</div></footer>
+<script src="app.js"></script></body></html>

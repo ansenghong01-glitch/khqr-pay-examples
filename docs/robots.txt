@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ansenghong01-glitch.github.io/khqr-pay-examples/sitemap.xml

@@ -1,0 +1,12 @@
+{
+  "name": "khqrpay",
+  "version": "1.0.0",
+  "description": "Zero-dependency client for the KHQR PAY API: ABA PayWay and Bakong KHQR payments for Cambodia, with webhook verification.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/sdk.test.js" },
+  "keywords": ["khqr", "bakong", "aba", "payway", "cambodia", "payment", "qr", "webhook"],
+  "homepage": "https://khqrpay.site/docs",
+  "license": "MIT"
+}
