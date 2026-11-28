@@ -6,10 +6,10 @@
 
 [![CI](https://github.com/ansenghong01-glitch/khqr-pay-examples/actions/workflows/ci.yml/badge.svg)](https://github.com/ansenghong01-glitch/khqr-pay-examples/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Docs site](https://img.shields.io/badge/docs-website-0f9d6b)](https://ansenghong01-glitch.github.io/khqr-pay-examples/)
+[![Website](https://img.shields.io/badge/website-khqrpay.site-0f9d6b)](https://khqrpay.site/examples)
 [![API](https://img.shields.io/badge/API-khqrpay.site-blue)](https://khqrpay.site/docs)
 
-[**Docs website**](https://ansenghong01-glitch.github.io/khqr-pay-examples/) · [API docs](https://khqrpay.site/docs) · [OpenAPI](https://khqrpay.site/openapi.json) · [Pricing](https://khqrpay.site/pricing) · [Get a free key](https://khqrpay.site/dashboard)
+[**khqrpay.site/examples**](https://khqrpay.site/examples) · [API docs](https://khqrpay.site/docs) · [OpenAPI](https://khqrpay.site/openapi.json) · [Pricing](https://khqrpay.site/pricing) · [Get a free key](https://khqrpay.site/dashboard)
 
 </div>
 
@@ -61,7 +61,7 @@ Built in: input validation (0.01–10000 USD), typed errors with the API `error`
 | [`examples/node-shop`](examples/node-shop) | A complete mini shop: product page → QR → live status → webhook. Zero dependencies. |
 | [`examples/telegram-bot`](examples/telegram-bot) | A Telegram bot: `/pay 5` → checkout link → "✅ Paid" message. |
 | [`examples/php-checkout`](examples/php-checkout) | One-file PHP checkout with live status polling. |
-| [`examples/node`](examples/node) · [`php`](examples/php) · [`python`](examples/python) · [`curl`](examples/curl) | Quick scripts: create, check, and a webhook receiver that verifies the signature. |
+| [`examples/`](examples) (node · php · python · curl) | Quick scripts: create, check, and a webhook receiver that verifies the signature. |
 
 ```bash
 KHQRPAY_API_KEY=sk_live_... node examples/node-shop/server.js        # http://localhost:3000
@@ -90,7 +90,6 @@ A QR lasts **10 minutes**. Status: `Pending` · `Paid` · `Expired` · `Failed` 
 ```
 sdk/node  sdk/php  sdk/python     zero-dependency clients + tests
 examples/                         runnable examples (shop, Telegram bot, PHP checkout, quick scripts)
-docs/                             the GitHub Pages website
 .github/workflows/ci.yml          runs all tests on every push
 ```
 
