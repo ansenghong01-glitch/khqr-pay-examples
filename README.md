@@ -85,7 +85,7 @@ A QR lasts **10 minutes**. Status: `Pending` · `Paid` · `Expired` · `Failed` 
 - **Webhooks** are free and not counted on your plan. We POST `payment.update`, retried up to 6 times. Verify `X-Webhook-Signature: sha256=…` (HMAC-SHA256 of the **raw** body), answer any 2xx, and use `X-Webhook-Delivery` to ignore duplicates.
 - **Do not auto-credit `UnderPaid`** (money arrived but the amount was wrong). **ABA** can confirm slowly (sometimes an hour) — keep your own order record and trust the webhook.
 - **Errors:** `{"ok": false, "code": 1, "error": "invalid_amount", "msg": "…"}` — [all codes](https://khqrpay.site/errors).
-- **Limits:** every call counts 1 request on your plan; per IP 80 req/s overall, 25/s for create.
+- **Limits:** every call counts 1 request on your plan; per IP 5,000 req/min overall and for Bakong create, 600/min for ABA create.
 
 ## Repository layout
 

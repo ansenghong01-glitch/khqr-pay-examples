@@ -30,7 +30,7 @@ WEBHOOK (preferred over polling): KHQR PAY POSTs {"event":"payment.update","id",
 - Verify header  X-Webhook-Signature: sha256=<hex>  = HMAC-SHA256 of the RAW request body with my key's webhook secret (constant-time compare). Reject with 401 if wrong.
 - Answer any 2xx quickly; anything else is retried up to 6 times. Use header X-Webhook-Delivery to ignore duplicate deliveries.
 ERRORS look like {"ok":false,"code":1,"error":"invalid_amount","msg":"..."} (e.g. invalid_api_key, invalid_amount, rate_limited). Show friendly messages and never crash.
-LIMITS: every call counts 1 request on my plan; per IP 80 req/s overall, 25/s for create; headers X-Requests-Limit and X-Requests-Remaining. If polling, wait at least 3 seconds between calls.
+LIMITS: every call counts 1 request on my plan; per IP 5,000 req/min overall and for Bakong create, 600/min for ABA create; headers X-Requests-Limit and X-Requests-Remaining. If polling, wait at least 3 seconds between calls.
 
 RULES
 - Only mark an order paid when status is Paid (from a verified webhook or a GET /api/v1/payment). Do NOT auto-credit UnderPaid (wrong amount) — flag it for manual review.
